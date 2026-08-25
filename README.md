@@ -1,4 +1,4 @@
-# poagitMusic 2
+# poagitMusic
 Music for poags and humans alike.
 
 # Just fyi, poagitMusic 2 won't get big updates
