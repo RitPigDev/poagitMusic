@@ -1,0 +1,119 @@
+{
+  "name": "poagitmusic",
+  "version": "3.0.0",
+  "description": "A local-first desktop music player powered by libVLC.",
+  "main": "src/main/index.js",
+  "author": "poagitMusic",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "test": "node test/static-check.js && node test/store-test.js && node test/library-test.js && node test/y2-sync-test.js",
+    "native:host": "node-gyp rebuild",
+    "native:electron:x64": "node-gyp rebuild --target=25.9.8 --arch=x64 --dist-url=https://electronjs.org/headers",
+    "native:electron:arm64": "node-gyp rebuild --target=25.9.8 --arch=arm64 --dist-url=https://electronjs.org/headers",
+    "build:win": "node scripts/build-windows.js",
+    "build:mac": "bash scripts/build-macos-universal.sh",
+    "test:native:linux": "bash scripts/test-native-linux.sh",
+    "setup:mac:dev": "bash scripts/setup-macos-dev.sh",
+    "prepare:vlc": "node scripts/prepare-vlc.js --current",
+    "prepare:vlc:mac": "node scripts/prepare-vlc.js --all-mac",
+    "prepare:vlc:all": "node scripts/prepare-vlc.js --all",
+    "prestart": "node scripts/prepare-vlc.js --current",
+    "predev": "node scripts/prepare-vlc.js --current",
+    "postinstall": "node scripts/build-native-current.js"
+  },
+  "dependencies": {
+    "music-metadata": "7.14.0"
+  },
+  "devDependencies": {
+    "electron": "25.9.8",
+    "electron-builder": "26.15.3",
+    "node-gyp": "10.3.1"
+  },
+  "build": {
+    "appId": "com.poagit.music",
+    "productName": "poagitMusic",
+    "asar": true,
+    "asarUnpack": [
+      "build/Release/*.node"
+    ],
+    "files": [
+      "src/**/*",
+      "build/Release/poagit_vlc.node",
+      "package.json",
+      "node_modules/**/*",
+      "!node_modules/.cache/**/*",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "third_party/vlc-headers/COPYING",
+      "third_party/vlc-headers/COPYING.LIB"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.music",
+      "minimumSystemVersion": "11.0",
+      "extraResources": [
+        {
+          "from": "vendor/vlc-runtime/darwin-arm64",
+          "to": "vlc/darwin-arm64"
+        },
+        {
+          "from": "vendor/vlc-runtime/darwin-x64",
+          "to": "vlc/darwin-x64"
+        }
+      ]
+    },
+    "dmg": {
+      "title": "poagitMusic ${version}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "vendor/vlc-runtime/win32-x64",
+          "to": "vlc/win32-x64"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
